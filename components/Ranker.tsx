@@ -1,6 +1,6 @@
 'use client';
 import { useMemo, useState } from 'react';
-import { FILTERS, PRESETS, rank, type Config, type Scored } from '@/lib/scoring';
+import { FILTERS, PRESETS, rank, scoreColor, type Config, type Scored } from '@/lib/scoring';
 import type { Listing } from '@/lib/types';
 import { useConfig } from '@/lib/useConfig';
 
@@ -27,6 +27,9 @@ const SORTS: [string, (a: Scored, b: Scored) => number][] = [
   ['najnowsze', (a, b) => b.firstSeenAt.localeCompare(a.firstSeenAt)],
 ];
 const zl = (n: number) => `${n.toLocaleString('pl-PL')} zł`;
+const num = (n: number) => n.toLocaleString('pl-PL', { maximumFractionDigits: 1 });
+const floorText = (l: Scored) => (l.floor == null ? 'piętro ?' : l.floor === 0 ? 'parter' : `piętro ${l.floor}`) + (l.totalFloors ? ` z ${l.totalFloors}` : '');
+const BADGE_TEXT: Record<string, string> = { 'winda?': 'brak info o windzie' };
 const ago = (iso: string) => {
   const h = (Date.now() - Date.parse(iso)) / 36e5;
   return h < 1 ? 'przed chwilą' : h < 48 ? `${Math.round(h)} h temu` : `${Math.round(h / 24)} dni temu`;
@@ -54,7 +57,7 @@ export function Ranker({ listings }: { listings: Listing[] }) {
   return (
     <>
       <details className="panel">
-        <summary>Ustawienia punktacji</summary>
+        <summary><b>Ustawienia punktacji</b> <span className="muted">preset, wagi, kary i bonusy</span></summary>
         <div className="row" style={{ margin: '8px 0' }}>
           <select value="" onChange={(e) => e.target.value && setConfig(PRESETS[e.target.value])} aria-label="Preset">
             <option value="">Wczytaj preset…</option>
@@ -77,12 +80,13 @@ export function Ranker({ listings }: { listings: Listing[] }) {
       </details>
 
       <div className="panel funnel">
-        <b>{kept.length}</b> w rankingu z {visible.length}. Odrzucone:{' '}
-        {FILTERS.filter((f) => funnel[f]).map((f) => <span key={f}>{f}: <b>{funnel[f]}</b></span>)}
+        <span className="big"><b>{kept.length}</b> z {visible.length} mieszkań spełnia warunki</span>
+        <span className="muted">Odpadły przez:</span>
+        {FILTERS.filter((f) => funnel[f]).map((f) => <span key={f} className="chip">{f} <b>{funnel[f]}</b></span>)}
       </div>
 
       <div className="row sort" style={{ marginBottom: 8 }}>
-        Sortuj: {SORTS.map(([n], i) => <button key={n} className={i === sort ? 'on' : ''} onClick={() => setSort(i)}>{n}</button>)}
+        <span className="muted">Sortuj:</span> {SORTS.map(([n], i) => <button key={n} className={i === sort ? 'on' : ''} onClick={() => setSort(i)}>{n}</button>)}
         <label><input type="checkbox" checked={showExcluded} onChange={(e) => setShowExcluded(e.target.checked)} /> pokaż odrzucone</label>
         <label><input type="checkbox" checked={showGone} onChange={(e) => setShowGone(e.target.checked)} /> pokaż nieaktualne</label>
       </div>
@@ -90,17 +94,18 @@ export function Ranker({ listings }: { listings: Listing[] }) {
       <div className="list">
         {rows.map((l) => (
           <div key={l.id} className={`item ${l.status}`}>
-            <header onClick={() => setOpen(open === l.id ? null : l.id)}>
-              <span className="score">{l.excludedBy ? '✕' : l.score.toFixed(0)}</span>
-              <b>{zl(l.price)}</b>
-              <span>{l.area} m² · {l.rooms} pok. · p. {l.floor ?? '?'}{l.totalFloors ? `/${l.totalFloors}` : ''}</span>
-              <span className="muted">{l.street ?? '—'}, {l.district ?? '—'}</span>
-              <span className="muted">{l.pricePerM2.toLocaleString('pl-PL')} zł/m²</span>
-              {l.badges.map((b) => <span key={b} className={`badge ${b === 'REZERWACJA' ? 'red' : ''}`}>{b}</span>)}
-              {l.excludedBy && <span className="badge red">{l.excludedBy}</span>}
+            <header onClick={() => setOpen(open === l.id ? null : l.id)} aria-expanded={open === l.id}>
+              <span className="score" style={{ background: l.excludedBy ? 'var(--muted)' : scoreColor(l.score) }}>{l.excludedBy ? '✕' : l.score.toFixed(0)}</span>
+              <span className="price"><b>{zl(l.price)}</b><small>{num(l.pricePerM2)} zł/m²</small></span>
+              <span className="size"><b>{num(l.area)} m²</b><small>{l.rooms} pok. · {floorText(l)}</small></span>
+              <span className="addr"><b>{l.street ?? 'ulica nieznana'}</b><small>{l.district ?? 'dzielnica nieznana'}</small></span>
+              <span className="badges">
+                {l.excludedBy && <span className="badge red">odrzucone: {l.excludedBy}</span>}
+                {l.badges.map((b) => <span key={b} className={`badge ${b === 'REZERWACJA' ? 'red' : ''}`}>{BADGE_TEXT[b] ?? b}</span>)}
+              </span>
             </header>
             {open === l.id && (
-              <div>
+              <div className="details">
                 <div>{l.title}</div>
                 <div className="row">
                   {l.urls.map((u) => <a key={u} href={u} target="_blank" rel="noreferrer">{new URL(u).hostname.replace('www.', '')}</a>)}

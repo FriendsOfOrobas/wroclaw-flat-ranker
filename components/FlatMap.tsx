@@ -2,14 +2,13 @@
 import 'leaflet/dist/leaflet.css';
 import { useMemo, useState } from 'react';
 import { Circle, CircleMarker, MapContainer, Popup, Rectangle, TileLayer, Tooltip } from 'react-leaflet';
-import { rank, REF_POINTS } from '@/lib/scoring';
+import { rank, REF_POINTS, scoreColor } from '@/lib/scoring';
 import type { Listing } from '@/lib/types';
 import { useConfig } from '@/lib/useConfig';
 
 const CELL = 0.006; // ~670 m lat × ~420 m lng
 const MIN_N = 3;
 const median = (a: number[]) => { const s = [...a].sort((x, y) => x - y); return s[s.length >> 1]; };
-const scoreColor = (s: number) => `hsl(${Math.max(0, Math.min(120, s * 1.4))}, 80%, 45%)`;
 
 export default function FlatMap({ listings }: { listings: Listing[] }) {
   const [config] = useConfig();
@@ -34,7 +33,10 @@ export default function FlatMap({ listings }: { listings: Listing[] }) {
     <>
       <div className="row" style={{ marginBottom: 8 }}>
         <label><input type="checkbox" checked={grid} onChange={(e) => setGrid(e.target.checked)} /> warstwa mediany zł/m² (min. {MIN_N} ogłoszenia w kratce)</label>
-        <span className="muted">{kept.length} w rankingu · kolor = wynik (punktacja z ustawień rankingu)</span>
+        <span className="legend">{kept.length} mieszkań. Kolor kropki to wynik:
+          {[20, 40, 60, 80].map((s) => <span key={s}><i style={{ background: scoreColor(s) }} />{s}</span>)}
+          <span><i className="ref" />punkt odniesienia</span> przerywane koła: 3 i 4 km od Rynku
+        </span>
       </div>
       <MapContainer id="map" center={REF_POINTS.rynek} zoom={13}>
         <TileLayer attribution='&copy; OpenStreetMap' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
@@ -49,7 +51,7 @@ export default function FlatMap({ listings }: { listings: Listing[] }) {
           <CircleMarker key={n} center={p} radius={6} pathOptions={{ color: '#000', fillColor: '#fff', fillOpacity: 1 }}><Tooltip>{n}</Tooltip></CircleMarker>
         ))}
         {kept.map((l) => (
-          <CircleMarker key={l.id} center={[l.lat!, l.lng!]} radius={7} pathOptions={{ color: scoreColor(l.score), fillOpacity: 0.8, opacity: l.status === 'active' ? 1 : 0.4 }}>
+          <CircleMarker key={l.id} center={[l.lat!, l.lng!]} radius={7} pathOptions={{ color: '#fff', weight: 1.5, fillColor: scoreColor(l.score), fillOpacity: 0.9, opacity: l.status === 'active' ? 1 : 0.4 }}>
             <Popup>
               <b>{l.score.toFixed(0)} pkt</b> · {l.price.toLocaleString('pl-PL')} zł · {l.area} m² · {l.rooms} pok.<br />
               {l.street}, {l.district}<br />

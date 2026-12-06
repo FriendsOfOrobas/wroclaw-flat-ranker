@@ -14,6 +14,9 @@ const exclusionNames = new Set(exclusion.flatMap((e) => (e.name ? [norm(e.name)]
 export const REF_POINTS = refs;
 export const COMMUTE_POINTS: LatLng[] = [refs.joannitow, refs.mostGrunwaldzki, refs.zakladowa];
 
+// Red (0) → green (≥85); shared by list and map so the same score reads the same color.
+export const scoreColor = (s: number) => `hsl(${Math.max(0, Math.min(120, s * 1.4))}, 65%, 38%)`;
+
 export const FILTERS = ['brak współrzędnych', 'dzielnica', 'strefa Jedności Narodowej', 'TBS/cesja/odstąpienie', 'metraż', 'piętro bez windy', 'twardy limit ceny'] as const;
 export type FilterName = (typeof FILTERS)[number];
 
