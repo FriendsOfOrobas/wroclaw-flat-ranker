@@ -3,11 +3,12 @@ import { join } from 'node:path';
 import type { Listing } from '../lib/types';
 import { fingerprint } from './extract';
 import { domiporta } from './sources/domiporta';
+import { gratka } from './sources/gratka';
 import { olx } from './sources/olx';
 import { otodom } from './sources/otodom';
 import type { Raw, Source } from './sources/types';
 
-const SOURCES: Source[] = [otodom, olx, domiporta];
+const SOURCES: Source[] = [olx, otodom, domiporta, gratka]; // olx first: OLX Group's CDN seems to 403 the runner IP after ~400 otodom requests
 const DATA_DIR = process.env.DATA_DIR ?? 'data';
 const MAX_DETAILS = Number(process.env.MAX_DETAILS ?? 700); // ~1.2 s each; keeps a run under ~15 min
 const GONE_RETENTION_DAYS = 30;

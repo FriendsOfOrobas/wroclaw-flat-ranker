@@ -4,6 +4,7 @@ import { dedupe } from '../lib/dedupe';
 import { extractFeatures } from '../scraper/extract';
 import { mergeSource } from '../scraper/run';
 import { parseDomiportaDetail, parseDomiportaList } from '../scraper/sources/domiporta';
+import { parseGratkaDetail, parseGratkaList } from '../scraper/sources/gratka';
 import { parseOlx } from '../scraper/sources/olx';
 import { parseOtodomDetail, parseOtodomList } from '../scraper/sources/otodom';
 
@@ -31,6 +32,15 @@ describe('parsers (offline fixtures)', () => {
     expect(d.lat).toBeCloseTo(51.07, 1);
     expect(d.totalFloors).toBe(3);
     expect(d.ownership).toBe('wlasnosc');
+  });
+  it('gratka list + detail', () => {
+    const items = parseGratkaList(fx('gratka-list.html'));
+    expect(items.length).toBe(3);
+    items.forEach(sane);
+    const d = parseGratkaDetail(fx('gratka-ad.html'), items[0]);
+    expect(d.lat).toBeCloseTo(51.15, 1);
+    expect(d.lng).toBeCloseTo(17.13, 1);
+    expect(d).toMatchObject({ floor: 3, totalFloors: 3, buildYear: 2021, market: 'wtorny', ownership: 'wlasnosc', elevator: true, balcony: false, seller: 'agency' });
   });
   it('domiporta list + detail', () => {
     const items = parseDomiportaList(fx('domiporta-list.html'));
