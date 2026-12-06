@@ -71,19 +71,21 @@ export function tsne(X: number[][], { perplexity = 30, iters = 500, seed = 1 } =
       const q = 1 / (1 + (Y[i][0] - Y[j][0]) ** 2 + (Y[i][1] - Y[j][1]) ** 2);
       Q[i * n + j] = Q[j * n + i] = q; sumQ += 2 * q;
     }
-    for (let i = 0; i < n; i++) {
+    // Gradients from the current Y for every point first; updating Y in place mid-sweep makes it diverge.
+    const G = Y.map((yi, i) => {
       let g0 = 0, g1 = 0;
       for (let j = 0; j < n; j++) if (j !== i) {
         const q = Q[i * n + j], m = (exag * P[i * n + j] - q / sumQ) * q;
-        g0 += m * (Y[i][0] - Y[j][0]); g1 += m * (Y[i][1] - Y[j][1]);
+        g0 += m * (yi[0] - Y[j][0]); g1 += m * (yi[1] - Y[j][1]);
       }
-      [g0 * 4, g1 * 4].forEach((g, k) => {
-        gains[i][k] = Math.sign(g) === Math.sign(vel[i][k]) ? gains[i][k] * 0.8 : gains[i][k] + 0.2;
-        gains[i][k] = Math.max(gains[i][k], 0.01);
-        vel[i][k] = mom * vel[i][k] - 200 * gains[i][k] * g;
-        Y[i][k] += vel[i][k];
-      });
-    }
+      return [g0 * 4, g1 * 4];
+    });
+    G.forEach((g, i) => g.forEach((gk, k) => {
+      gains[i][k] = Math.sign(gk) === Math.sign(vel[i][k]) ? gains[i][k] * 0.8 : gains[i][k] + 0.2;
+      gains[i][k] = Math.max(gains[i][k], 0.01);
+      vel[i][k] = mom * vel[i][k] - 200 * gains[i][k] * gk;
+      Y[i][k] += vel[i][k];
+    }));
   }
   return Y;
 }
