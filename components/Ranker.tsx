@@ -1,23 +1,30 @@
 'use client';
 import { useMemo, useState } from 'react';
-import { FILTERS, PRESETS, rank, scoreColor, type Config, type Scored } from '@/lib/scoring';
+import { DEFAULT_CONFIG, FILTERS, PRESETS, rank, scoreColor, type Config, type Scored } from '@/lib/scoring';
 import type { Listing } from '@/lib/types';
 import { useConfig } from '@/lib/useConfig';
 
-const SLIDERS: [keyof Config, string, number, number, number][] = [
-  ['p0', 'Cena bez kary (p0)', 200000, 450000, 5000],
-  ['c', 'Środek krzywej kary (c)', 250000, 450000, 5000],
-  ['s', 'Stromość (s)', 5000, 60000, 1000],
-  ['pMax', 'Maks. kara', 0, 100, 1],
-  ['wLoc', 'Waga: lokalizacja', 0, 60, 1],
-  ['wArea', 'Waga: metraż', 0, 40, 1],
-  ['wRooms', 'Waga: pokoje', 0, 40, 1],
-  ['wEdge', 'Waga: odległość od granicy', 0, 20, 1],
-  ['minArea', 'Min. metraż', 0, 50, 1],
-  ['bonusFurnished', 'Bonus: umeblowane', 0, 10, 1],
-  ['bonusRenovate', 'Bonus: do remontu', 0, 10, 1],
-  ['bonusDishwasher', 'Bonus: zmywarka', 0, 10, 1],
-  ['bonusBalcony', 'Bonus: balkon', 0, 10, 1],
+type Slider = [keyof Config, string, number, number, number, ((v: number) => string)?];
+const tys = (v: number) => `${v / 1000} tys. zł`;
+const WEIGHTS: Slider[] = [
+  ['wLoc', 'Lokalizacja i dojazd', 0, 60, 1],
+  ['wArea', 'Metraż', 0, 40, 1],
+  ['wRooms', 'Liczba pokoi', 0, 40, 1],
+  ['wEdge', 'Odległość od granicy miasta', 0, 20, 1],
+];
+const PRICE: Slider[] = [
+  ['p0', 'Bez kary do', 200000, 450000, 5000, tys],
+  ['pMax', 'Kara dla najdroższych (pkt)', 0, 100, 1],
+];
+const CURVE: Slider[] = [
+  ['c', 'Kara rośnie najszybciej przy', 250000, 450000, 5000, tys],
+  ['s', 'Jak łagodnie rośnie', 5000, 60000, 1000, tys],
+];
+const BONUSES: Slider[] = [
+  ['bonusBalcony', 'Balkon', 0, 10, 1],
+  ['bonusDishwasher', 'Zmywarka', 0, 10, 1],
+  ['bonusFurnished', 'Umeblowane', 0, 10, 1],
+  ['bonusRenovate', 'Do remontu', 0, 10, 1],
 ];
 const SORTS: [string, (a: Scored, b: Scored) => number][] = [
   ['wynik', (a, b) => b.score - a.score],
@@ -53,31 +60,71 @@ export function Ranker({ listings }: { listings: Listing[] }) {
     a.click();
   };
 
+  const sliders = (rows: Slider[]) => rows.map(([k, label, min, max, step, fmt]) => (
+    <label key={k} className="slider">
+      <span>{label}<b>{fmt ? fmt(config[k] as number) : (config[k] as number)}</b></span>
+      <input type="range" min={min} max={max} step={step} value={config[k] as number} onChange={(e) => set(k, Number(e.target.value))} />
+    </label>
+  ));
+
   return (
-    <>
-      <details className="panel">
-        <summary><b>Ustawienia punktacji</b> <span className="muted">preset, wagi, kary i bonusy</span></summary>
-        <div className="row" style={{ margin: '8px 0' }}>
+    <div className="layout">
+      <aside className="filters">
+        <fieldset className="basic">
+          <legend>Filtry</legend>
+          <label className="slider">
+            <span>Cena maks.</span>
+            <input type="number" step={5000} placeholder="bez limitu" value={config.hardMax ?? ''} onChange={(e) => set('hardMax', e.target.value ? Number(e.target.value) : null)} />
+          </label>
+          {sliders([['minArea', 'Metraż min.', 0, 50, 1, (v) => `${v} m²`]])}
+          <label><input type="checkbox" checked={config.excludeJN} onChange={(e) => set('excludeJN', e.target.checked)} /> bez okolic ul. Jedności Narodowej</label>
+          <label><input type="checkbox" checked={!showGone} onChange={(e) => setShowGone(!e.target.checked)} /> tylko aktualne ogłoszenia</label>
+          <label><input type="checkbox" checked={showExcluded} onChange={(e) => setShowExcluded(e.target.checked)} /> pokaż też odrzucone (szare)</label>
+        </fieldset>
+
+        <details className="adv">
+        <summary>Zaawansowane: wagi, kara za cenę, bonusy</summary>
+        <fieldset>
+          <legend>Co jest dla ciebie ważne</legend>
+          <p className="hint">Im dalej w prawo, tym bardziej liczy się w wyniku.</p>
+          {sliders(WEIGHTS)}
+          <label><input type="checkbox" checked={config.edgeSign > 0} onChange={(e) => set('edgeSign', e.target.checked ? 1 : -1)} /> wolę dalej od granicy miasta</label>
+          <label className="slider">
+            <span>Dojazd liczony jako</span>
+            <select value={config.commute} onChange={(e) => set('commute', e.target.value)}>
+              <option value="avg">średnia z 3 miejsc</option>
+              <option value="max">najdłuższy z 3 miejsc</option>
+            </select>
+          </label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Cena</legend>
+          <p className="hint">Droższe mieszkania tracą punkty.</p>
+          {sliders(PRICE)}
+          <details>
+            <summary className="hint">Kształt krzywej kary</summary>
+            {sliders(CURVE)}
+          </details>
+        </fieldset>
+
+        <fieldset>
+          <legend>Bonusy (pkt)</legend>
+          {sliders(BONUSES)}
+        </fieldset>
+
+        <div className="row">
           <select value="" onChange={(e) => e.target.value && setConfig(PRESETS[e.target.value])} aria-label="Preset">
             <option value="">Wczytaj preset…</option>
             {Object.entries(PRESETS).map(([k, p]) => <option key={k} value={k}>{p.label}</option>)}
           </select>
-          <button onClick={exportJson}>Eksport JSON</button>
-          <label><input type="checkbox" checked={config.commute === 'max'} onChange={(e) => set('commute', e.target.checked ? 'max' : 'avg')} /> dojazd: najgorszy z 3 punktów</label>
-          <label><input type="checkbox" checked={config.edgeSign > 0} onChange={(e) => set('edgeSign', e.target.checked ? 1 : -1)} /> dalej od granicy = lepiej</label>
-          <label><input type="checkbox" checked={config.excludeJN} onChange={(e) => set('excludeJN', e.target.checked)} /> wyklucz strefę Jedności Narodowej</label>
-          <label>twardy limit ceny <input type="number" step={5000} style={{ width: 100 }} value={config.hardMax ?? ''} onChange={(e) => set('hardMax', e.target.value ? Number(e.target.value) : null)} /></label>
+          <button onClick={() => setConfig(DEFAULT_CONFIG)}>Przywróć domyślne</button>
+          <button onClick={exportJson}>Zapisz jako JSON</button>
         </div>
-        <div className="controls">
-          {SLIDERS.map(([k, label, min, max, step]) => (
-            <label key={k}>
-              {label}: <b>{(config[k] as number).toLocaleString('pl-PL')}</b>
-              <input type="range" min={min} max={max} step={step} value={config[k] as number} onChange={(e) => set(k, Number(e.target.value))} />
-            </label>
-          ))}
-        </div>
-      </details>
+        </details>
+      </aside>
 
+      <section>
       <div className="panel funnel">
         <span className="big"><b>{kept.length}</b> z {visible.length} mieszkań spełnia warunki</span>
         <span className="muted">Odpadły przez:</span>
@@ -86,8 +133,6 @@ export function Ranker({ listings }: { listings: Listing[] }) {
 
       <div className="row sort" style={{ marginBottom: 8 }}>
         <span className="muted">Sortuj:</span> {SORTS.map(([n], i) => <button key={n} className={i === sort ? 'on' : ''} onClick={() => setSort(i)}>{n}</button>)}
-        <label><input type="checkbox" checked={showExcluded} onChange={(e) => setShowExcluded(e.target.checked)} /> pokaż odrzucone</label>
-        <label><input type="checkbox" checked={showGone} onChange={(e) => setShowGone(e.target.checked)} /> pokaż nieaktualne</label>
       </div>
 
       <div className="list">
@@ -129,6 +174,7 @@ export function Ranker({ listings }: { listings: Listing[] }) {
           );
         })}
       </div>
-    </>
+      </section>
+    </div>
   );
 }
