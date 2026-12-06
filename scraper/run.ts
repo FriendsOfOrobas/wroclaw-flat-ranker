@@ -53,7 +53,14 @@ async function main() {
   let details = 0;
   const report: Record<string, string> = {};
 
+  // ONLY=olx scrapes a subset (e.g. OLX from a home IP, since it 403s on GitHub runners); the rest keep their records.
+  const only = process.env.ONLY?.split(',');
   for (const src of SOURCES) {
+    if (only && !only.includes(src.name)) {
+      next.push(...prev.filter((l) => l.source === src.name));
+      report[src.name] = 'pominięte';
+      continue;
+    }
     try {
       const fresh = await src.list();
       const enriched: Raw[] = [];
