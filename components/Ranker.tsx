@@ -40,7 +40,6 @@ export function Ranker({ listings }: { listings: Listing[] }) {
   const [sort, setSort] = useState(0);
   const [showGone, setShowGone] = useState(false);
   const [showExcluded, setShowExcluded] = useState(false);
-  const [open, setOpen] = useState<string | null>(null);
 
   const visible = useMemo(() => listings.filter((l) => showGone || l.status !== 'gone'), [listings, showGone]);
   const { kept, excluded, funnel } = useMemo(() => rank(visible, config), [visible, config]);
@@ -92,33 +91,43 @@ export function Ranker({ listings }: { listings: Listing[] }) {
       </div>
 
       <div className="list">
-        {rows.map((l) => (
-          <div key={l.id} className={`item ${l.status}`}>
-            <header onClick={() => setOpen(open === l.id ? null : l.id)} aria-expanded={open === l.id}>
-              <span className="score" style={{ background: l.excludedBy ? 'var(--muted)' : scoreColor(l.score) }}>{l.excludedBy ? '✕' : l.score.toFixed(0)}</span>
-              <span className="price"><b>{zl(l.price)}</b><small>{num(l.pricePerM2)} zł/m²</small></span>
-              <span className="size"><b>{num(l.area)} m²</b><small>{l.rooms} pok. · {floorText(l)}</small></span>
-              <span className="addr"><b>{l.street ?? 'ulica nieznana'}</b><small>{l.district ?? 'dzielnica nieznana'}</small></span>
-              <span className="badges">
-                {l.excludedBy && <span className="badge red">odrzucone: {l.excludedBy}</span>}
-                {l.badges.map((b) => <span key={b} className={`badge ${b === 'REZERWACJA' ? 'red' : ''}`}>{BADGE_TEXT[b] ?? b}</span>)}
-              </span>
-            </header>
-            {open === l.id && (
-              <div className="details">
-                <div>{l.title}</div>
-                <div className="row">
-                  {l.urls.map((u) => <a key={u} href={u} target="_blank" rel="noreferrer">{new URL(u).hostname.replace('www.', '')}</a>)}
-                  <span className="muted">sprawdzone {ago(l.lastCheckedAt)} · pierwszy raz {ago(l.firstSeenAt)}</span>
-                  {l.priceHistory.length > 1 && <span className="muted">historia: {l.priceHistory.map((p) => zl(p.price)).join(' → ')}</span>}
+        {rows.map((l) => {
+          const loc = l.parts.find((p) => p.label === 'Lokalizacja');
+          return (
+            <article key={l.id} className={`card ${l.status}`}>
+              <div className="head">
+                <span className="score" style={{ background: l.excludedBy ? 'var(--muted)' : scoreColor(l.score) }} title="wynik">{l.excludedBy ? '✕' : l.score.toFixed(0)}</span>
+                <div className="addr">
+                  <a href={l.urls[0]} target="_blank" rel="noreferrer" title={l.title}>{l.street ?? 'ulica nieznana'}</a>
+                  <small>{l.district ?? 'dzielnica nieznana'}{loc ? `. ${loc.detail}` : ''}</small>
                 </div>
-                <table className="parts"><tbody>
-                  {l.parts.map((p) => <tr key={p.label}><td>{p.label}</td><td><b>{p.value >= 0 ? '+' : ''}{p.value.toFixed(1)}</b></td><td className="muted">{p.detail}</td></tr>)}
-                </tbody></table>
               </div>
-            )}
-          </div>
-        ))}
+              <div className="stats">
+                <div><b>{zl(l.price)}</b><small>{num(l.pricePerM2)} zł/m²</small></div>
+                <div><b>{num(l.area)} m²</b><small>{l.rooms} pok.</small></div>
+                <div><b>{floorText(l).replace('piętro ', '')}</b><small>piętro</small></div>
+              </div>
+              {(l.excludedBy || l.badges.length > 0) && (
+                <div className="badges">
+                  {l.excludedBy && <span className="badge red">odrzucone: {l.excludedBy}</span>}
+                  {l.badges.map((b) => <span key={b} className={`badge ${b === 'REZERWACJA' ? 'red' : ''}`}>{BADGE_TEXT[b] ?? b}</span>)}
+                </div>
+              )}
+              {l.parts.length > 0 && (
+                <div className="parts" aria-label="Skąd wynik">
+                  {l.parts.filter((p) => Math.abs(p.value) >= 0.5).map((p) => (
+                    <span key={p.label} className={p.value < 0 ? 'neg' : ''} title={p.detail}>{p.label} {p.value > 0 ? '+' : '−'}{Math.abs(p.value).toFixed(0)}</span>
+                  ))}
+                </div>
+              )}
+              <footer>
+                {l.urls.map((u) => <a key={u} href={u} target="_blank" rel="noreferrer">{new URL(u).hostname.replace('www.', '')}</a>)}
+                <span className="muted">dodane {ago(l.firstSeenAt)}</span>
+                {l.priceHistory.length > 1 && <span className="muted">było {zl(l.priceHistory[0].price)}</span>}
+              </footer>
+            </article>
+          );
+        })}
       </div>
     </>
   );
