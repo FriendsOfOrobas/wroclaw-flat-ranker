@@ -45,7 +45,7 @@ export const olx: Source = {
   async list() {
     const out: Raw[] = [];
     for (let url: string | undefined = OLX_URL, n = 0; url && n < 20; n++) {
-      const page = parseOlx(await get(url));
+      const page = parseOlx(await get(url, 'application/json'));
       out.push(...page.items);
       url = page.next;
     }
