@@ -49,4 +49,8 @@ describe('golden rows (SPEC §10)', () => {
     const r = rank([{ ...rows[0], price: 385000 }], PRESETS['kupno-380k-twardy-limit']);
     expect(r.funnel['twardy limit ceny']).toBe(1);
   });
+  it('drops non-flats and typo prices', () => {
+    const r = rank([{ ...rows[0], price: 17900 }, { ...rows[0], id: 'x', area: 14, pricePerM2: 3900 }], DEFAULT_CONFIG);
+    expect(r.funnel['nie mieszkanie / błędne dane']).toBe(2);
+  });
 });

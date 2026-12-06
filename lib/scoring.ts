@@ -17,7 +17,7 @@ export const COMMUTE_POINTS: LatLng[] = [refs.joannitow, refs.mostGrunwaldzki, r
 // Red (0) → green (≥85); shared by list and map so the same score reads the same color.
 export const scoreColor = (s: number) => `hsl(${Math.max(0, Math.min(120, s * 1.4))}, 65%, 38%)`;
 
-export const FILTERS = ['brak współrzędnych', 'dzielnica', 'strefa Jedności Narodowej', 'TBS/cesja/odstąpienie', 'metraż', 'piętro bez windy', 'twardy limit ceny'] as const;
+export const FILTERS = ['brak współrzędnych', 'dzielnica', 'strefa Jedności Narodowej', 'TBS/cesja/odstąpienie', 'nie mieszkanie / błędne dane', 'metraż', 'piętro bez windy', 'twardy limit ceny'] as const;
 export type FilterName = (typeof FILTERS)[number];
 
 export type Part = { label: string; value: number; detail: string };
@@ -54,6 +54,8 @@ function filterReason(l: Listing, c: Config, pos: LatLng | null): FilterName | n
   if (districts.some((d) => norm(l.district).includes(d))) return 'dzielnica';
   if (c.excludeJN && inJNZone(pos, l.street)) return 'strefa Jedności Narodowej';
   if (l.mode === 'sale' && l.flags.some((f) => f === 'TBS' || f === 'CESJA' || f === 'ODSTAPIENIE')) return 'TBS/cesja/odstąpienie';
+  // Containers, ROD plots, parking spots and 1 zł/1 m² typos otherwise top the ranking.
+  if (l.mode === 'sale' && (l.price < 100_000 || l.area < 15)) return 'nie mieszkanie / błędne dane';
   if (l.area < c.minArea) return 'metraż';
   if ((l.floor ?? 0) > 1 && l.elevator === false) return 'piętro bez windy';
   if (c.hardMax && l.price > c.hardMax) return 'twardy limit ceny';
