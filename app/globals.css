@@ -66,6 +66,16 @@ input[type=number] { font: inherit; width: 100%; padding: 4px 8px; border: 1px s
 .slider > span { display: flex; justify-content: space-between; gap: 8px; }
 .hint { margin: -4px 0 0; font-size: 13px; color: var(--muted); }
 details details > summary { margin-bottom: 8px; }
+.charts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(520px, 100%), 1fr)); gap: 12px; }
+.chart { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; min-width: 0; }
+.chart figcaption { margin-bottom: 6px; }
+.plot { position: relative; }
+.plot svg { display: block; width: 100%; height: auto; overflow: visible; }
+.plot line { stroke: var(--line); }
+.plot text { fill: var(--muted); font-size: 12px; }
+.plot text.axis { fill: var(--fg); font-size: 13px; }
+.plot circle { stroke: var(--surface); stroke-width: 1; cursor: pointer; }
+.tip { position: absolute; transform: translate(-50%, calc(-100% - 12px)); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; font-size: 13px; white-space: nowrap; pointer-events: none; box-shadow: 0 2px 8px rgb(0 0 0 / .12); z-index: 2; }
 @media (max-width: 900px) {
   .layout { grid-template-columns: minmax(0, 1fr); }
   .filters { position: static; max-height: none; }

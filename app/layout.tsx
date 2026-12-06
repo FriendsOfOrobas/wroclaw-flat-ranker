@@ -16,6 +16,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <b>Wrocław Flat Ranker</b>
           <Link href="/">Ranking</Link>
           <Link href="/mapa">Mapa</Link>
+          <Link href="/wykresy">Wykresy</Link>
         </nav>
         <main>{children}</main>
       </body>
