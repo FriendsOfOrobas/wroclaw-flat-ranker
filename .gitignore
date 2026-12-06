@@ -6,3 +6,4 @@ data/listings.json
 data/meta.json
 next-env.d.ts
 *.tsbuildinfo
+.env*
