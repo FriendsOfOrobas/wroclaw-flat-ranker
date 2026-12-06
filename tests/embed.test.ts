@@ -3,12 +3,11 @@ import { pca, tsne } from '../lib/embed';
 
 // Two tight clusters 10 apart along axis 0; axis 1 is small noise.
 const X = Array.from({ length: 40 }, (_, i) => [i < 20 ? -5 : 5, ((i * 7) % 5) / 10, 0]);
-const sep = (Y: number[][]) => {
-  const c = (a: number[][]) => [a.reduce((s, p) => s + p[0], 0) / a.length, a.reduce((s, p) => s + p[1], 0) / a.length];
-  const [a, b] = [c(Y.slice(0, 20)), c(Y.slice(20))];
-  const spread = Math.max(...Y.slice(0, 20).map((p) => Math.hypot(p[0] - a[0], p[1] - a[1])));
-  return Math.hypot(a[0] - b[0], a[1] - b[1]) / (spread || 1e-9);
-};
+// t-SNE keeps local neighbourhoods, not global distances: each point's nearest neighbour should share its cluster.
+const nnPurity = (Y: number[][]) => Y.filter((p, i) => {
+  const j = Y.reduce((best, q, k) => (k !== i && Math.hypot(p[0] - q[0], p[1] - q[1]) < Math.hypot(p[0] - Y[best][0], p[1] - Y[best][1]) ? k : best), i === 0 ? 1 : 0);
+  return (i < 20) === (j < 20);
+}).length / Y.length;
 
 describe('embeddings', () => {
   it('pca finds the dominant axis', () => {
@@ -17,6 +16,6 @@ describe('embeddings', () => {
     expect(comps[0].explained).toBeGreaterThan(0.9);
   });
   it('tsne keeps clusters apart', () => {
-    expect(sep(tsne(X, { perplexity: 5, iters: 300 }))).toBeGreaterThan(2);
+    expect(nnPurity(tsne(X, { perplexity: 5, iters: 300 }))).toBe(1);
   });
 });

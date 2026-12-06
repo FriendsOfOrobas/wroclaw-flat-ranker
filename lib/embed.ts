@@ -63,6 +63,7 @@ export function tsne(X: number[][], { perplexity = 30, iters = 500, seed = 1 } =
   let s = seed;
   const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647) - 0.5;
   const Y = Array.from({ length: n }, () => [rnd() * 1e-2, rnd() * 1e-2]);
+  const lr = Math.max(n / 12, 50); // sklearn's "auto" rate; a fixed 200 blows up small inputs
   const vel = Y.map(() => [0, 0]), gains = Y.map(() => [1, 1]), Q = new Float64Array(n * n);
   for (let it = 0; it < iters; it++) {
     const exag = it < 100 ? 4 : 1, mom = it < 250 ? 0.5 : 0.8;
@@ -83,7 +84,7 @@ export function tsne(X: number[][], { perplexity = 30, iters = 500, seed = 1 } =
     G.forEach((g, i) => g.forEach((gk, k) => {
       gains[i][k] = Math.sign(gk) === Math.sign(vel[i][k]) ? gains[i][k] * 0.8 : gains[i][k] + 0.2;
       gains[i][k] = Math.max(gains[i][k], 0.01);
-      vel[i][k] = mom * vel[i][k] - 200 * gains[i][k] * gk;
+      vel[i][k] = mom * vel[i][k] - lr * gains[i][k] * gk;
       Y[i][k] += vel[i][k];
     }));
   }
