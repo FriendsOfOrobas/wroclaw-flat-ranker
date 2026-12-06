@@ -24,6 +24,8 @@ jobs:
           [ -e .git ] || git init -q
           git config user.name github-actions && git config user.email github-actions@users.noreply.github.com
           git checkout -B data
-          git add listings.json meta.json
+          # data branch has no app; vercel.json is read per-branch, so disable its deploys here too
+          echo '{ "git": { "deploymentEnabled": false } }' > vercel.json
+          git add listings.json meta.json vercel.json
           git commit -qm "data $(date -u +%FT%TZ)" || exit 0
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" data
