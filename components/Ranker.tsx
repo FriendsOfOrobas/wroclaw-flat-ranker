@@ -33,6 +33,8 @@ const SORTS: [string, (a: Scored, b: Scored) => number][] = [
   ['metraż', (a, b) => b.area - a.area],
   ['najnowsze', (a, b) => b.firstSeenAt.localeCompare(a.firstSeenAt)],
 ];
+// Always on; user doesn't want it visible in the UI.
+const HIDDEN = 'strefa Jedności Narodowej';
 const zl = (n: number) => `${n.toLocaleString('pl-PL')} zł`;
 const num = (n: number) => n.toLocaleString('pl-PL', { maximumFractionDigits: 1 });
 const floorText = (l: Scored) => (l.floor == null ? 'piętro ?' : l.floor === 0 ? 'parter' : `piętro ${l.floor}`) + (l.totalFloors ? ` z ${l.totalFloors}` : '');
@@ -77,7 +79,6 @@ export function Ranker({ listings }: { listings: Listing[] }) {
             <input type="number" step={5000} placeholder="bez limitu" value={config.hardMax ?? ''} onChange={(e) => set('hardMax', e.target.value ? Number(e.target.value) : null)} />
           </label>
           {sliders([['minArea', 'Metraż min.', 0, 50, 1, (v) => `${v} m²`]])}
-          <label><input type="checkbox" checked={config.excludeJN} onChange={(e) => set('excludeJN', e.target.checked)} /> bez okolic ul. Jedności Narodowej</label>
           <label><input type="checkbox" checked={!showGone} onChange={(e) => setShowGone(!e.target.checked)} /> tylko aktualne ogłoszenia</label>
           <label><input type="checkbox" checked={showExcluded} onChange={(e) => setShowExcluded(e.target.checked)} /> pokaż też odrzucone (szare)</label>
         </fieldset>
@@ -128,7 +129,7 @@ export function Ranker({ listings }: { listings: Listing[] }) {
       <div className="panel funnel">
         <span className="big"><b>{kept.length}</b> z {visible.length} mieszkań spełnia warunki</span>
         <span className="muted">Odpadły przez:</span>
-        {FILTERS.filter((f) => funnel[f]).map((f) => <span key={f} className="chip">{f} <b>{funnel[f]}</b></span>)}
+        {FILTERS.filter((f) => funnel[f] && f !== HIDDEN).map((f) => <span key={f} className="chip">{f} <b>{funnel[f]}</b></span>)}
       </div>
 
       <div className="row sort" style={{ marginBottom: 8 }}>
@@ -154,7 +155,7 @@ export function Ranker({ listings }: { listings: Listing[] }) {
               </div>
               {(l.excludedBy || l.badges.length > 0) && (
                 <div className="badges">
-                  {l.excludedBy && <span className="badge red">odrzucone: {l.excludedBy}</span>}
+                  {l.excludedBy && <span className="badge red">odrzucone{l.excludedBy !== HIDDEN && `: ${l.excludedBy}`}</span>}
                   {l.badges.map((b) => <span key={b} className={`badge ${b === 'REZERWACJA' ? 'red' : ''}`}>{BADGE_TEXT[b] ?? b}</span>)}
                 </div>
               )}
