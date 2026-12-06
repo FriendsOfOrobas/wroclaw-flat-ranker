@@ -1,0 +1,18 @@
+{
+  "kupno-300k": {
+    "label": "Kupno ~300k (miękki limit)",
+    "p0": 300000, "c": 360000, "s": 25000, "pMax": 50, "hardMax": null,
+    "wLoc": 40, "wArea": 15, "wRooms": 15, "wEdge": 5,
+    "commute": "avg", "edgeSign": 1, "minArea": 20,
+    "excludedDistricts": ["Nadodrze", "Ołbin"], "excludeJN": true,
+    "bonusFurnished": 5, "bonusRenovate": 5, "bonusDishwasher": 4, "bonusBalcony": 3
+  },
+  "kupno-380k-twardy-limit": {
+    "label": "Kupno do 380k (twardy limit)",
+    "p0": 300000, "c": 350000, "s": 20000, "pMax": 70, "hardMax": 380000,
+    "wLoc": 40, "wArea": 15, "wRooms": 15, "wEdge": 5,
+    "commute": "avg", "edgeSign": 1, "minArea": 20,
+    "excludedDistricts": ["Nadodrze", "Ołbin"], "excludeJN": true,
+    "bonusFurnished": 5, "bonusRenovate": 5, "bonusDishwasher": 4, "bonusBalcony": 3
+  }
+}

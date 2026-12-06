@@ -1,0 +1,120 @@
+'use client';
+import { useMemo, useState } from 'react';
+import { FILTERS, PRESETS, rank, type Config, type Scored } from '@/lib/scoring';
+import type { Listing } from '@/lib/types';
+import { useConfig } from '@/lib/useConfig';
+
+const SLIDERS: [keyof Config, string, number, number, number][] = [
+  ['p0', 'Cena bez kary (p0)', 200000, 450000, 5000],
+  ['c', 'Środek krzywej kary (c)', 250000, 450000, 5000],
+  ['s', 'Stromość (s)', 5000, 60000, 1000],
+  ['pMax', 'Maks. kara', 0, 100, 1],
+  ['wLoc', 'Waga: lokalizacja', 0, 60, 1],
+  ['wArea', 'Waga: metraż', 0, 40, 1],
+  ['wRooms', 'Waga: pokoje', 0, 40, 1],
+  ['wEdge', 'Waga: odległość od granicy', 0, 20, 1],
+  ['minArea', 'Min. metraż', 0, 50, 1],
+  ['bonusFurnished', 'Bonus: umeblowane', 0, 10, 1],
+  ['bonusRenovate', 'Bonus: do remontu', 0, 10, 1],
+  ['bonusDishwasher', 'Bonus: zmywarka', 0, 10, 1],
+  ['bonusBalcony', 'Bonus: balkon', 0, 10, 1],
+];
+const SORTS: [string, (a: Scored, b: Scored) => number][] = [
+  ['wynik', (a, b) => b.score - a.score],
+  ['cena', (a, b) => a.price - b.price],
+  ['zł/m²', (a, b) => a.pricePerM2 - b.pricePerM2],
+  ['metraż', (a, b) => b.area - a.area],
+  ['najnowsze', (a, b) => b.firstSeenAt.localeCompare(a.firstSeenAt)],
+];
+const zl = (n: number) => `${n.toLocaleString('pl-PL')} zł`;
+const ago = (iso: string) => {
+  const h = (Date.now() - Date.parse(iso)) / 36e5;
+  return h < 1 ? 'przed chwilą' : h < 48 ? `${Math.round(h)} h temu` : `${Math.round(h / 24)} dni temu`;
+};
+
+export function Ranker({ listings }: { listings: Listing[] }) {
+  const [config, setConfig] = useConfig();
+  const [sort, setSort] = useState(0);
+  const [showGone, setShowGone] = useState(false);
+  const [showExcluded, setShowExcluded] = useState(false);
+  const [open, setOpen] = useState<string | null>(null);
+
+  const visible = useMemo(() => listings.filter((l) => showGone || l.status !== 'gone'), [listings, showGone]);
+  const { kept, excluded, funnel } = useMemo(() => rank(visible, config), [visible, config]);
+  const rows = useMemo(() => [...(showExcluded ? [...kept, ...excluded] : kept)].sort(SORTS[sort][1]), [kept, excluded, showExcluded, sort]);
+  const set = (k: keyof Config, v: unknown) => setConfig({ ...config, [k]: v });
+
+  const exportJson = () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(config, null, 2)], { type: 'application/json' }));
+    a.download = 'preset.json';
+    a.click();
+  };
+
+  return (
+    <>
+      <details className="panel">
+        <summary>Ustawienia punktacji</summary>
+        <div className="row" style={{ margin: '8px 0' }}>
+          <select value="" onChange={(e) => e.target.value && setConfig(PRESETS[e.target.value])} aria-label="Preset">
+            <option value="">Wczytaj preset…</option>
+            {Object.entries(PRESETS).map(([k, p]) => <option key={k} value={k}>{p.label}</option>)}
+          </select>
+          <button onClick={exportJson}>Eksport JSON</button>
+          <label><input type="checkbox" checked={config.commute === 'max'} onChange={(e) => set('commute', e.target.checked ? 'max' : 'avg')} /> dojazd: najgorszy z 3 punktów</label>
+          <label><input type="checkbox" checked={config.edgeSign > 0} onChange={(e) => set('edgeSign', e.target.checked ? 1 : -1)} /> dalej od granicy = lepiej</label>
+          <label><input type="checkbox" checked={config.excludeJN} onChange={(e) => set('excludeJN', e.target.checked)} /> wyklucz strefę Jedności Narodowej</label>
+          <label>twardy limit ceny <input type="number" step={5000} style={{ width: 100 }} value={config.hardMax ?? ''} onChange={(e) => set('hardMax', e.target.value ? Number(e.target.value) : null)} /></label>
+        </div>
+        <div className="controls">
+          {SLIDERS.map(([k, label, min, max, step]) => (
+            <label key={k}>
+              {label}: <b>{(config[k] as number).toLocaleString('pl-PL')}</b>
+              <input type="range" min={min} max={max} step={step} value={config[k] as number} onChange={(e) => set(k, Number(e.target.value))} />
+            </label>
+          ))}
+        </div>
+      </details>
+
+      <div className="panel funnel">
+        <b>{kept.length}</b> w rankingu z {visible.length}. Odrzucone:{' '}
+        {FILTERS.filter((f) => funnel[f]).map((f) => <span key={f}>{f}: <b>{funnel[f]}</b></span>)}
+      </div>
+
+      <div className="row sort" style={{ marginBottom: 8 }}>
+        Sortuj: {SORTS.map(([n], i) => <button key={n} className={i === sort ? 'on' : ''} onClick={() => setSort(i)}>{n}</button>)}
+        <label><input type="checkbox" checked={showExcluded} onChange={(e) => setShowExcluded(e.target.checked)} /> pokaż odrzucone</label>
+        <label><input type="checkbox" checked={showGone} onChange={(e) => setShowGone(e.target.checked)} /> pokaż nieaktualne</label>
+      </div>
+
+      <div className="list">
+        {rows.map((l) => (
+          <div key={l.id} className={`item ${l.status}`}>
+            <header onClick={() => setOpen(open === l.id ? null : l.id)}>
+              <span className="score">{l.excludedBy ? '✕' : l.score.toFixed(0)}</span>
+              <b>{zl(l.price)}</b>
+              <span>{l.area} m² · {l.rooms} pok. · p. {l.floor ?? '?'}{l.totalFloors ? `/${l.totalFloors}` : ''}</span>
+              <span className="muted">{l.street ?? '—'}, {l.district ?? '—'}</span>
+              <span className="muted">{l.pricePerM2.toLocaleString('pl-PL')} zł/m²</span>
+              {l.badges.map((b) => <span key={b} className={`badge ${b === 'REZERWACJA' ? 'red' : ''}`}>{b}</span>)}
+              {l.excludedBy && <span className="badge red">{l.excludedBy}</span>}
+            </header>
+            {open === l.id && (
+              <div>
+                <div>{l.title}</div>
+                <div className="row">
+                  {l.urls.map((u) => <a key={u} href={u} target="_blank" rel="noreferrer">{new URL(u).hostname.replace('www.', '')}</a>)}
+                  <span className="muted">sprawdzone {ago(l.lastCheckedAt)} · pierwszy raz {ago(l.firstSeenAt)}</span>
+                  {l.priceHistory.length > 1 && <span className="muted">historia: {l.priceHistory.map((p) => zl(p.price)).join(' → ')}</span>}
+                </div>
+                <table className="parts"><tbody>
+                  {l.parts.map((p) => <tr key={p.label}><td>{p.label}</td><td><b>{p.value >= 0 ? '+' : ''}{p.value.toFixed(1)}</b></td><td className="muted">{p.detail}</td></tr>)}
+                </tbody></table>
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+    </>
+  );
+}

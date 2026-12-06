@@ -1,0 +1,28 @@
+:root { --bg: #fff; --fg: #1a1a1a; --muted: #6b7280; --line: #e5e7eb; --card: #f9fafb; --acc: #2563eb; color-scheme: light dark; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0f1115; --fg: #e5e7eb; --muted: #9ca3af; --line: #262a33; --card: #171a21; --acc: #60a5fa; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.45 system-ui, sans-serif; }
+nav { display: flex; gap: 16px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--bg); z-index: 1000; }
+nav a { color: var(--acc); text-decoration: none; }
+main { padding: 12px 16px; max-width: 1200px; margin: 0 auto; }
+a { color: var(--acc); }
+.muted { color: var(--muted); }
+.panel { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; }
+.controls { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px 16px; }
+.controls label { display: flex; flex-direction: column; font-size: 12px; }
+.controls input[type=range] { width: 100%; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+button, select { font: inherit; padding: 4px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); cursor: pointer; }
+.funnel span { margin-right: 12px; white-space: nowrap; }
+.list { display: flex; flex-direction: column; gap: 6px; }
+.item { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+.item.unverified { opacity: .5; }
+.item.gone { opacity: .35; text-decoration: line-through; }
+.item header { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; cursor: pointer; }
+.score { font-weight: 700; font-size: 18px; min-width: 3ch; }
+.badge { font-size: 11px; padding: 1px 6px; border-radius: 4px; background: #f59e0b33; border: 1px solid #f59e0b88; }
+.badge.red { background: #ef444433; border-color: #ef444488; }
+.sort button.on { border-color: var(--acc); color: var(--acc); }
+table.parts { border-collapse: collapse; margin-top: 6px; font-size: 13px; }
+table.parts td { padding: 2px 10px 2px 0; }
+#map { height: calc(100vh - 160px); min-height: 400px; border-radius: 8px; }

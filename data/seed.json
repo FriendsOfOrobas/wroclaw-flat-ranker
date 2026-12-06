@@ -1,0 +1,233 @@
+[
+ {
+  "elevator": true,
+  "dishwasher": null,
+  "furnished": null,
+  "toRenovate": null,
+  "balcony": true,
+  "flags": [],
+  "id": "seed:0",
+  "source": "seed",
+  "url": "https://github.com/FriendsOfOrobas/wroclaw-flat-ranker",
+  "urls": [
+   "https://github.com/FriendsOfOrobas/wroclaw-flat-ranker"
+  ],
+  "mode": "sale",
+  "title": "Mieszkanie 2 pokoje, winda, balkon (dane przykładowe)",
+  "price": 379000,
+  "area": 36.36,
+  "rooms": 2,
+  "floor": 2,
+  "street": "Lotnicza",
+  "district": "Przedmieście Świdnickie",
+  "lat": 51.1363464,
+  "lng": 16.9500541,
+  "pricePerM2": 10424,
+  "seller": "private",
+  "firstSeenAt": "2026-12-06T12:00:00.000Z",
+  "lastSeenAt": "2026-12-06T12:00:00.000Z",
+  "lastCheckedAt": "2026-12-06T12:00:00.000Z",
+  "status": "active",
+  "priceHistory": [
+   {
+    "at": "2026-12-06T12:00:00.000Z",
+    "price": 379000
+   }
+  ],
+  "fingerprint": "lotnicza|2|36|2"
+ },
+ {
+  "elevator": null,
+  "dishwasher": null,
+  "furnished": null,
+  "toRenovate": true,
+  "balcony": null,
+  "roomsSplitPossible": true,
+  "flags": [
+   "DO_REMONTU",
+   "WYDZIELENIE"
+  ],
+  "id": "seed:1",
+  "source": "seed",
+  "url": "https://github.com/FriendsOfOrobas/wroclaw-flat-ranker",
+  "urls": [
+   "https://github.com/FriendsOfOrobas/wroclaw-flat-ranker"
+  ],
+  "mode": "sale",
+  "title": "Kawalerka z możliwością wydzielenia 2 pokoi, do remontu (dane przykładowe)",
+  "price": 370000,
+  "area": 35.41,
+  "rooms": 1,
+  "floor": 1,
+  "street": "Żytnia",
+  "district": "Przedmieście Świdnickie",
+  "lat": 51.1016676,
+  "lng": 17.0156762,
+  "pricePerM2": 10449,
+  "seller": "private",
+  "firstSeenAt": "2026-12-06T12:00:00.000Z",
+  "lastSeenAt": "2026-12-06T12:00:00.000Z",
+  "lastCheckedAt": "2026-12-06T12:00:00.000Z",
+  "status": "active",
+  "priceHistory": [
+   {
+    "at": "2026-12-06T12:00:00.000Z",
+    "price": 370000
+   }
+  ],
+  "fingerprint": "żytnia|1|35|1"
+ },
+ {
+  "elevator": null,
+  "dishwasher": true,
+  "furnished": null,
+  "toRenovate": null,
+  "balcony": null,
+  "flags": [],
+  "id": "seed:2",
+  "source": "seed",
+  "url": "https://github.com/FriendsOfOrobas/wroclaw-flat-ranker",
+  "urls": [
+   "https://github.com/FriendsOfOrobas/wroclaw-flat-ranker"
+  ],
+  "mode": "sale",
+  "title": "Kawalerka na 5 piętrze, zmywarka (dane przykładowe)",
+  "price": 369000,
+  "area": 32,
+  "rooms": 1,
+  "floor": 5,
+  "street": "Miernicza",
+  "district": "Przedmieście Oławskie",
+  "lat": 51.1024995,
+  "lng": 17.0498601,
+  "pricePerM2": 11531,
+  "seller": "private",
+  "firstSeenAt": "2026-12-06T12:00:00.000Z",
+  "lastSeenAt": "2026-12-06T12:00:00.000Z",
+  "lastCheckedAt": "2026-12-06T12:00:00.000Z",
+  "status": "active",
+  "priceHistory": [
+   {
+    "at": "2026-12-06T12:00:00.000Z",
+    "price": 369000
+   }
+  ],
+  "fingerprint": "miernicza|5|32|1"
+ },
+ {
+  "elevator": null,
+  "dishwasher": null,
+  "furnished": null,
+  "toRenovate": null,
+  "balcony": null,
+  "flags": [
+   "REZERWACJA"
+  ],
+  "id": "seed:3",
+  "source": "seed",
+  "url": "https://github.com/FriendsOfOrobas/wroclaw-flat-ranker",
+  "urls": [
+   "https://github.com/FriendsOfOrobas/wroclaw-flat-ranker"
+  ],
+  "mode": "sale",
+  "title": "REZERWACJA 2 pokoje przy Jedności Narodowej (dane przykładowe)",
+  "price": 369000,
+  "area": 38.91,
+  "rooms": 2,
+  "floor": 2,
+  "street": "Jedności Narodowej",
+  "district": "Nadodrze",
+  "lat": 51.1189707,
+  "lng": 17.0382832,
+  "pricePerM2": 9483,
+  "seller": "private",
+  "firstSeenAt": "2026-12-06T12:00:00.000Z",
+  "lastSeenAt": "2026-12-06T12:00:00.000Z",
+  "lastCheckedAt": "2026-12-06T12:00:00.000Z",
+  "status": "active",
+  "priceHistory": [
+   {
+    "at": "2026-12-06T12:00:00.000Z",
+    "price": 369000
+   }
+  ],
+  "fingerprint": "jedności narodowej|2|39|2"
+ },
+ {
+  "elevator": null,
+  "dishwasher": null,
+  "furnished": true,
+  "toRenovate": null,
+  "balcony": null,
+  "flags": [],
+  "id": "seed:4",
+  "source": "seed",
+  "url": "https://github.com/FriendsOfOrobas/wroclaw-flat-ranker",
+  "urls": [
+   "https://github.com/FriendsOfOrobas/wroclaw-flat-ranker"
+  ],
+  "mode": "sale",
+  "title": "Kawalerka Ołbin, umeblowana (dane przykładowe)",
+  "price": 349000,
+  "area": 33.89,
+  "rooms": 1,
+  "floor": 3,
+  "street": "Ołbińska",
+  "district": "Nadodrze",
+  "lat": 51.1231362,
+  "lng": 17.0384993,
+  "pricePerM2": 10298,
+  "seller": "private",
+  "firstSeenAt": "2026-12-06T12:00:00.000Z",
+  "lastSeenAt": "2026-12-06T12:00:00.000Z",
+  "lastCheckedAt": "2026-12-06T12:00:00.000Z",
+  "status": "active",
+  "priceHistory": [
+   {
+    "at": "2026-12-06T12:00:00.000Z",
+    "price": 349000
+   }
+  ],
+  "fingerprint": "ołbińska|3|34|1"
+ },
+ {
+  "elevator": null,
+  "dishwasher": null,
+  "furnished": null,
+  "toRenovate": null,
+  "balcony": null,
+  "flags": [
+   "TBS",
+   "ODSTAPIENIE"
+  ],
+  "id": "seed:5",
+  "source": "seed",
+  "url": "https://github.com/FriendsOfOrobas/wroclaw-flat-ranker",
+  "urls": [
+   "https://github.com/FriendsOfOrobas/wroclaw-flat-ranker"
+  ],
+  "mode": "sale",
+  "title": "Mieszkanie TBS, odstąpienie partycypacji (dane przykładowe)",
+  "price": 150000,
+  "area": 36,
+  "rooms": 1,
+  "floor": 0,
+  "street": "Świstackiego",
+  "district": "Przedmieście Oławskie",
+  "lat": 51.0977929,
+  "lng": 17.0504941,
+  "pricePerM2": 4167,
+  "seller": "private",
+  "firstSeenAt": "2026-12-06T12:00:00.000Z",
+  "lastSeenAt": "2026-12-06T12:00:00.000Z",
+  "lastCheckedAt": "2026-12-06T12:00:00.000Z",
+  "status": "active",
+  "priceHistory": [
+   {
+    "at": "2026-12-06T12:00:00.000Z",
+    "price": 150000
+   }
+  ],
+  "fingerprint": "świstackiego|0|36|1"
+ }
+]
