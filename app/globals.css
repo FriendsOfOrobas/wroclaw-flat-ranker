@@ -67,6 +67,6 @@ input[type=number] { font: inherit; width: 100%; padding: 4px 8px; border: 1px s
 .hint { margin: -4px 0 0; font-size: 13px; color: var(--muted); }
 details details > summary { margin-bottom: 8px; }
 @media (max-width: 900px) {
-  .layout { grid-template-columns: 1fr; }
+  .layout { grid-template-columns: minmax(0, 1fr); }
   .filters { position: static; max-height: none; }
 }
