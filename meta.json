@@ -1,10 +1,10 @@
 {
-  "updatedAt": "2026-12-15T13:55:17.099Z",
+  "updatedAt": "2026-12-16T08:32:06.926Z",
   "sources": {
     "olx": "BŁĄD: Error: HTTP 403 https://www.olx.pl/api/v1/offers/?offset=0&limit=50&category_id=14&city_id=19701&filter_float_price:to=450000&sort_by=created_at:desc",
-    "otodom": "397 ogłoszeń",
-    "domiporta": "128 ogłoszeń",
+    "otodom": "399 ogłoszeń",
+    "domiporta": "127 ogłoszeń",
     "gratka": "0 ogłoszeń"
   },
-  "details": 25
+  "details": 16
 }
