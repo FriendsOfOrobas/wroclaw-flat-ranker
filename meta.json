@@ -1,10 +1,10 @@
 {
-  "updatedAt": "2026-12-18T21:57:47.041Z",
+  "updatedAt": "2026-12-19T05:08:41.385Z",
   "sources": {
     "olx": "BŁĄD: Error: HTTP 403 https://www.olx.pl/api/v1/offers/?offset=0&limit=50&category_id=14&city_id=19701&filter_float_price:to=450000&sort_by=created_at:desc",
     "otodom": "388 ogłoszeń",
-    "domiporta": "129 ogłoszeń",
+    "domiporta": "BŁĄD: Error: HTTP 500 https://www.domiporta.pl/mieszkanie/sprzedam/dolnoslaskie/wroclaw?Price.To=450000&PageNumber=2",
     "gratka": "0 ogłoszeń"
   },
-  "details": 11
+  "details": 7
 }
